@@ -17,6 +17,7 @@ class TaskUpdate(BaseModel):
     
 @app.post("/tasks", status_code=201)
 def create_task(new_task: TaskCreate):
+    """Create a new task."""
     if new_task.title.strip() == "":
         raise HTTPException(status_code=400, detail="task title cannot be empty")
 
@@ -27,6 +28,7 @@ def create_task(new_task: TaskCreate):
 
 @app.put("/tasks/{task_id}")
 def update_task(task_id: int, update: TaskUpdate):
+    """Update an existing task."""
     for task in tasks:
         if task["id"] == task_id:
             if update.title is not None:
@@ -34,19 +36,17 @@ def update_task(task_id: int, update: TaskUpdate):
             if update.done is not None:
                 task["done"] = update.done
             return task
-    raise HTTPException(status_code=404, detail=f"Task {task_id} not found")  
+    raise HTTPException(status_code=404, detail=f"Task {task_id} not found") 
+
 
 @app.delete("/tasks/{task_id}", status_code=204)
 def delete_task(task_id: int):
+    """Delete an existing task."""
     for task in tasks:
         if task["id"] == task_id:
             tasks.remove(task)
             return
     raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
-
-@app.get("/tasks")
-def get_tasks():
-    return tasks
 
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
@@ -68,3 +68,8 @@ def get_api_info():
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+@app.get("/tasks")
+def get_tasks():
+    """Return the full list of tasks."""
+    return tasks
