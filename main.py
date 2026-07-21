@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
- 
+from pydantic import BaseModel
 app=FastAPI()
 
 tasks = [
@@ -7,6 +7,19 @@ tasks = [
     {"id": 2, "title": "Example two", "done": False},
     {"id": 3, "title": "Example three", "done": True},
 ]
+class TaskCreate(BaseModel):
+    title: str
+    
+@app.post("/tasks", status_code=201)
+def create_task(new_task: TaskCreate):
+    if new_task.title.strip() == "":
+        raise HTTPException(status_code=400, detail="task title cannot be empty")
+
+    task_id = max(task["id"] for task in tasks) + 1 if tasks else 1
+    task = {"id": task_id, "title": new_task.title, "done": False}
+    tasks.append(task)
+    return task
+    
 
 @app.get("/tasks")
 def get_tasks():
